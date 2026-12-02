@@ -4,7 +4,18 @@
   const FORM_CONTROL_SELECTOR = "input:not([type='hidden']):not([type='submit']):not([type='button']):not([type='reset']):not([type='image']):not([type='file']), textarea, select, mat-select, [role='combobox'], [aria-haspopup='listbox'], mat-checkbox, [role='checkbox'], [contenteditable='true'], [role='textbox']";
   const BROWSER_EDITABLE_CONTROL_SELECTOR = "textarea, [contenteditable='true'], input:not([type='hidden']):not([type='checkbox']):not([type='radio']):not([type='submit']):not([type='button']):not([type='reset']):not([type='image']):not([type='file'])";
   let lastContextControl = null;
+  let extensionContextWarningShown = false;
   const DRAFT_CAPTURE_ORIGIN = "https://qaportal.pranaevents.net";
+
+  function isExtensionContextInvalidated(error) {
+    return error?.message === "Extension context invalidated.";
+  }
+
+  function warnExtensionContextInvalidated() {
+    if (extensionContextWarningShown) return;
+    extensionContextWarningShown = true;
+    console.warn("SnapFiller was updated while this page was open. Reload the page to resume extension features.");
+  }
 
   function setNativeValue(element, value) {
     const prototype = element instanceof HTMLSelectElement
@@ -196,15 +207,32 @@
 
   document.addEventListener("contextmenu", (event) => {
     lastContextControl = formControlForTarget(event.target);
-    chrome.runtime.sendMessage({
-      type: "pageContextTarget",
-      isFormControl: Boolean(lastContextControl),
-      editableContext: usesEditableContext(event.target, lastContextControl)
-    }, () => {
-      if (chrome.runtime.lastError) {
-        console.error("SnapFiller could not update page context menu visibility:", chrome.runtime.lastError.message);
+    const runtime = globalThis.chrome?.runtime;
+    if (!runtime?.id) {
+      warnExtensionContextInvalidated();
+      return;
+    }
+
+    try {
+      runtime.sendMessage({
+        type: "pageContextTarget",
+        isFormControl: Boolean(lastContextControl),
+        editableContext: usesEditableContext(event.target, lastContextControl)
+      }, () => {
+        if (!runtime.lastError) return;
+        if (isExtensionContextInvalidated(runtime.lastError)) {
+          warnExtensionContextInvalidated();
+          return;
+        }
+        console.error("SnapFiller could not update page context menu visibility:", runtime.lastError.message);
+      });
+    } catch (error) {
+      if (isExtensionContextInvalidated(error)) {
+        warnExtensionContextInvalidated();
+        return;
       }
-    });
+      throw error;
+    }
   }, true);
 
   function getScopedFormControls(scope) {
@@ -402,7 +430,10 @@
       return element.multiple ? [] : "";
     }
     if (isContentEditableControl(element)) return element.textContent || "";
-    return typeof element.defaultValue === "string" ? element.defaultValue : "";
+    if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) {
+      return element.defaultValue;
+    }
+    return "";
   }
 
   function getFormStructure() {
@@ -499,14 +530,27 @@
 
   async function saveDraft() {
     if (location.origin !== DRAFT_CAPTURE_ORIGIN) return;
+    const storageArea = globalThis.chrome?.storage?.local;
+    if (!storageArea) {
+      warnExtensionContextInvalidated();
+      return;
+    }
     const values = captureValues();
-    await chrome.storage.local.set({
-      snapFillerDraft: {
-        url: location.href,
-        capturedAt: Date.now(),
-        values
+    try {
+      await storageArea.set({
+        snapFillerDraft: {
+          url: location.href,
+          capturedAt: Date.now(),
+          values
+        }
+      });
+    } catch (error) {
+      if (isExtensionContextInvalidated(error)) {
+        warnExtensionContextInvalidated();
+        return;
       }
-    });
+      throw error;
+    }
   }
 
   document.addEventListener("input", () => {
