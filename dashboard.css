@@ -262,6 +262,10 @@ input[type="file"] {
   margin-bottom: 24px;
 }
 
+.import-page-header {
+  margin-bottom: 0;
+}
+
 .profile-editor-header h2 {
   font-size: 27px;
   font-weight: 700;

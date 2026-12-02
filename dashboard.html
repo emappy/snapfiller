@@ -67,9 +67,16 @@
       </section>
 
       <section class="view" data-view="import" aria-labelledby="importHeading" hidden>
-        <p class="eyebrow">BULK DATA</p>
-        <h1 id="importHeading">Import Data</h1>
-        <p class="intro">Import profiles and records from JSON, CSV, or Excel (.xlsx). CSV and Excel use the first row as field names; add a Profile column to name each row, or profiles are named automatically. Legacy .xls files are not supported. Files are limited to 10 MiB, with expanded Excel data limited to 50 MiB.</p>
+        <div class="profile-editor-header import-page-header">
+          <button class="back-link" type="button" data-view="custom">
+            <span aria-hidden="true">←</span> Back to profiles
+          </button>
+          <div>
+            <p class="eyebrow">BULK DATA</p>
+            <h1 id="importHeading">Import Data</h1>
+            <p class="intro">Import profiles and records from JSON, CSV, or Excel (.xlsx). CSV and Excel use the first row as field names; add a Profile column to name each row, or profiles are named automatically. Legacy .xls files are not supported. Files are limited to 10 MiB, with expanded Excel data limited to 50 MiB.</p>
+          </div>
+        </div>
         <div class="panel import-panel">
           <label for="importFile">Choose a data file</label>
           <input id="importFile" type="file" accept=".json,.csv,.xlsx,application/json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
