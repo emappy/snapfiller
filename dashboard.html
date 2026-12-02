@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SnapFiller</title>
+    <link rel="stylesheet" href="dashboard.css">
+  </head>
+  <body>
+    <header class="app-header">
+      <a class="brand" href="#custom">
+        <img src="icons/snapfiller-48.png" alt="">
+        <span>SnapFiller</span>
+      </a>
+      <p class="tagline">Capture Once. Fill Anywhere.</p>
+      <nav aria-label="Main navigation">
+        <button type="button" data-view="custom">Custom</button>
+        <button type="button" data-view="settings">Settings</button>
+        <button type="button" data-view="about">About</button>
+      </nav>
+    </header>
+
+    <main>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+
+      <section class="view" data-view="custom" aria-labelledby="customHeading" hidden>
+        <section id="savedProfilesPanel" class="profiles-panel">
+          <div class="section-heading profiles-heading">
+            <h1 id="customHeading">Profiles</h1>
+            <div class="toolbar">
+              <a id="openImportData" class="button-link" href="#import" data-view="import">Import Data</a>
+              <button id="newProfile" class="primary" type="button">+ New Profile</button>
+            </div>
+          </div>
+          <div id="savedProfiles" class="saved-profiles" aria-live="polite"></div>
+          <select id="profileSelect" class="visually-hidden" tabindex="-1" aria-hidden="true">
+            <option value="">Choose a profile</option>
+          </select>
+        </section>
+
+        <section id="profileEditor" class="profile-editor" aria-labelledby="profileEditorHeading" hidden>
+          <div class="profile-editor-header">
+            <button id="cancelProfileEdit" class="back-link" type="button">
+              <span aria-hidden="true">←</span> Back to profiles
+            </button>
+            <h2 id="profileEditorHeading">Add New Profile</h2>
+          </div>
+          <div class="profile-name-field">
+            <label for="profileName">Profile name</label>
+            <input id="profileName" type="text" placeholder="e.g. Property Listing" autocomplete="off">
+          </div>
+
+          <div class="field-section-heading">
+            <h3>Profile fields</h3>
+            <p class="help">Add the values SnapFiller should use to fill matching form controls.</p>
+          </div>
+          <div id="profileFields" class="profile-fields"></div>
+          <div class="profile-editor-add">
+            <button id="addProfileField" type="button">+ Add Field</button>
+          </div>
+
+          <div class="profile-editor-actions">
+            <button id="saveProfile" class="primary" type="button">Save Profile</button>
+            <button id="deleteProfile" class="profile-delete-button" type="button" disabled hidden>Delete profile</button>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" data-view="import" aria-labelledby="importHeading" hidden>
+        <p class="eyebrow">BULK DATA</p>
+        <h1 id="importHeading">Import Data</h1>
+        <p class="intro">Import profiles and records from JSON, CSV, or Excel (.xlsx). CSV and Excel use the first row as field names; add a Profile column to name each row, or profiles are named automatically. Legacy .xls files are not supported. Files are limited to 10 MiB, with expanded Excel data limited to 50 MiB.</p>
+        <div class="panel import-panel">
+          <label for="importFile">Choose a data file</label>
+          <input id="importFile" type="file" accept=".json,.csv,.xlsx,application/json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+          <label class="checkbox-label">
+            <input id="replaceProfiles" type="checkbox">
+            Replace profiles with matching names
+          </label>
+          <button id="importProfiles" class="primary" type="button">Import Data</button>
+        </div>
+      </section>
+
+      <section class="view" data-view="settings" aria-labelledby="settingsHeading" hidden>
+        <div class="settings-page-header">
+          <h1 id="settingsHeading">Settings</h1>
+          <a class="button-link" href="dummy-data.html">
+            Open Dummy Data Library <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <section class="panel settings-card autofill-generation-card" aria-labelledby="autofillGenerationHeading">
+          <div class="settings-card-heading">
+            <h2 id="autofillGenerationHeading">Autofill &amp; Generation</h2>
+            <p class="help">Configure default matching behavior and value ranges.</p>
+          </div>
+
+          <label for="defaultProfile">Default profile</label>
+          <select id="defaultProfile">
+            <option value="">No default profile</option>
+          </select>
+
+          <label class="checkbox-label settings-skip-option">
+            <input id="skipNonEmpty" type="checkbox">
+            Do not overwrite fields that already contain a value
+          </label>
+
+          <div class="settings-divider"></div>
+
+          <div class="settings-mappings-section">
+            <div class="section-heading">
+              <div>
+                <h3>Field mappings</h3>
+                <p class="help">Map form labels to dummy-data keys (e.g., PropertyCode → propertyId).</p>
+              </div>
+              <button id="addMapping" type="button">＋ Add mapping</button>
+            </div>
+            <div id="mappings" class="field-list settings-mappings"></div>
+          </div>
+
+          <div class="settings-divider"></div>
+
+          <div class="generation-ranges">
+            <div class="range-group">
+              <span class="range-heading">Unit count range</span>
+              <div class="range-controls">
+                <label class="visually-hidden" for="unitCountMin">Minimum unit count</label>
+                <input id="unitCountMin" type="number" min="0" step="1" aria-label="Minimum unit count">
+                <span aria-hidden="true">to</span>
+                <label class="visually-hidden" for="unitCountMax">Maximum unit count</label>
+                <input id="unitCountMax" type="number" min="0" step="1" aria-label="Maximum unit count">
+              </div>
+            </div>
+            <div class="range-group">
+              <span class="range-heading">Estimated value range ($)</span>
+              <div class="range-controls">
+                <label class="visually-hidden" for="propertyValueMin">Minimum estimated value</label>
+                <input id="propertyValueMin" type="text" inputmode="numeric" autocomplete="off">
+                <span aria-hidden="true">to</span>
+                <label class="visually-hidden" for="propertyValueMax">Maximum estimated value</label>
+                <input id="propertyValueMax" type="text" inputmode="numeric" autocomplete="off">
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-actions">
+            <button id="saveSettings" class="primary" type="button">Save Changes</button>
+          </div>
+        </section>
+
+        <section class="panel settings-card data-management-card" aria-labelledby="dataManagementHeading">
+          <h2 id="dataManagementHeading">Data Management</h2>
+          <div class="data-management-row">
+            <div>
+              <h3 id="backupHeading">Backup &amp; Restore</h3>
+              <p class="help">Save or restore your profiles, mappings, and dummy data.</p>
+            </div>
+            <div class="toolbar data-management-actions">
+              <button id="exportBackup" type="button">Export JSON</button>
+              <button id="chooseBackup" type="button">Import JSON...</button>
+              <input id="backupFile" class="visually-hidden" type="file" accept=".json,application/json" tabindex="-1" aria-hidden="true">
+            </div>
+          </div>
+          <div class="data-management-row reset-management-row">
+            <div>
+              <h3 id="resetHeading">Reset Settings</h3>
+              <p class="help">Restore default autofill and generation options.</p>
+            </div>
+            <div class="reset-controls">
+              <button id="resetSettings" class="danger" type="button">Reset to Defaults</button>
+              <details class="reset-data-options">
+                <summary>More reset options</summary>
+                <label class="checkbox-label">
+                  <input id="clearAllData" type="checkbox">
+                  Also clear all saved profiles, values, and reusable data
+                </label>
+              </details>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" data-view="about" aria-labelledby="aboutHeading" hidden>
+        <p class="eyebrow">INFORMATION</p>
+        <h1 id="aboutHeading">About SnapFiller</h1>
+        <div class="panel about-panel">
+          <p>Version <strong id="version"></strong></p>
+          <p>SnapFiller stores profiles locally in Chrome or Microsoft Edge and captures and fills supported web forms.</p>
+          <p><strong>Capture Once. Fill Anywhere.</strong></p>
+          <a href="https://developer.chrome.com/docs/extensions/" target="_blank" rel="noreferrer">Chrome extension documentation</a>
+          <a href="https://learn.microsoft.com/microsoft-edge/extensions-chromium/" target="_blank" rel="noreferrer">Microsoft Edge extension documentation</a>
+          <a href="https://support.google.com/chrome/" target="_blank" rel="noreferrer">Chrome support</a>
+          <a href="https://support.microsoft.com/microsoft-edge" target="_blank" rel="noreferrer">Microsoft Edge support</a>
+          <a href="#custom" data-view="custom">Back to Custom</a>
+        </div>
+      </section>
+    </main>
+    <dialog id="captureProfileDialog" aria-labelledby="captureProfileDialogHeading">
+      <div class="capture-dialog-content">
+        <p class="eyebrow">FORM PROFILE</p>
+        <h2 id="captureProfileDialogHeading">Capture Form Profile</h2>
+        <p id="capturedFieldSummary" class="help"></p>
+        <label for="captureProfileName">Profile name</label>
+        <input id="captureProfileName" type="text" placeholder="e.g. Property registration form" autocomplete="off">
+        <p class="help">If this name already exists, choose whether to overwrite it or save a separate copy.</p>
+        <div class="toolbar">
+          <button id="cancelCaptureProfile" type="button">Cancel</button>
+          <button id="saveCapturedProfile" class="primary" type="button">Save captured profile</button>
+        </div>
+      </div>
+    </dialog>
+    <script src="importers.js"></script>
+    <script src="profile-data.js"></script>
+    <script src="profile-management.js"></script>
+    <script src="settings-data.js"></script>
+    <script src="storage.js"></script>
+    <script src="profile-editor.js"></script>
+    <script src="dashboard.js"></script>
+  </body>
+</html>

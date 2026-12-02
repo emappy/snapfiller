@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SnapFiller - Dummy data</title>
+    <link rel="stylesheet" href="dummy-data.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <div class="brand-line">
+            <img src="icons/snapfiller-48.png" alt="">
+            <p class="eyebrow">SNAPFILLER</p>
+          </div>
+          <h1>Dummy data library</h1>
+          <p class="subtitle">Capture Once. Fill Anywhere.</p>
+          <p class="subtitle">Save reusable test values here. These datasets are separate from autofill profiles.</p>
+          <a class="back-link" href="dashboard.html#settings">Back to Settings</a>
+        </div>
+      </header>
+
+      <p id="status" class="status" role="status" aria-live="polite">Create a dataset to get started.</p>
+
+      <section class="panel" aria-labelledby="datasetHeading">
+        <div class="section-heading">
+          <h2 id="datasetHeading">Dataset</h2>
+          <button id="newDataset" class="secondary" type="button">New dataset</button>
+        </div>
+
+        <label for="datasets">Load saved dataset</label>
+        <select id="datasets">
+          <option value="">Choose a dataset</option>
+        </select>
+
+        <label for="datasetName">Dataset name</label>
+        <input id="datasetName" type="text" placeholder="e.g. Sample exhibitor" autocomplete="off">
+      </section>
+
+      <section class="panel" aria-labelledby="fieldsHeading">
+        <div class="section-heading">
+          <div>
+            <h2 id="fieldsHeading">Dummy values</h2>
+            <p class="help">Add each value by its field name, such as Company name or Start date.</p>
+          </div>
+          <button id="addField" class="secondary" type="button">Add field</button>
+        </div>
+        <div id="fields" class="field-list"></div>
+      </section>
+
+      <div class="actions">
+        <button id="deleteDataset" class="danger" type="button" disabled>Delete dataset</button>
+        <button id="saveDataset" class="primary" type="button">Save dataset</button>
+      </div>
+    </main>
+    <script src="storage.js"></script>
+    <script src="dummy-data.js"></script>
+  </body>
+</html>
